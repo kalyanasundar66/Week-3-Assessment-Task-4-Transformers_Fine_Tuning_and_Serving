@@ -692,11 +692,11 @@ The following response is transcribed from the successful `/predict` request sho
 {
   "text": "Computer graphics is used to create images, animations and visual effects.",
   "label": "comp.graphics",
-  "confidence": 0.9835
+  "confidence": 0.9824
 }
 ```
 
-The confidence value `0.9835` is the actual value displayed in the captured API response for this input. Confidence can vary for different input text.
+The confidence value `0.9824` is the actual value displayed in the captured API response for this input. Confidence can vary for different input text.
 
 ### Empty Text Validation
 

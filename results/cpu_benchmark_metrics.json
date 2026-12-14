@@ -10,14 +10,14 @@
     "tfidf": {
         "accuracy": 0.839716,
         "macro_f1": 0.837186,
-        "training_time_seconds": 0.648509,
-        "inference_time_seconds": 0.657414,
-        "inference_ms_per_sample": 0.932502
+        "training_time_seconds": 0.668027,
+        "inference_time_seconds": 0.787006,
+        "inference_ms_per_sample": 1.11632
     },
     "distilbert": {
         "accuracy": 0.916312,
         "macro_f1": 0.913747,
-        "inference_time_seconds": 33.537328,
-        "inference_ms_per_sample": 47.570678
+        "inference_time_seconds": 34.947094,
+        "inference_ms_per_sample": 49.570346
     }
 }

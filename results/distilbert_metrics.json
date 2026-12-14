@@ -1,12 +1,14 @@
-
 {
     "model": "distilbert-base-uncased",
-    "device": "NVIDIA Tesla T4",
+    "device": "NVIDIA Tesla T4 GPU",
     "epochs": 3,
-    "training_samples": 2818,
+    "training_samples": 2465,
+    "validation_samples": 353,
     "testing_samples": 705,
-    "accuracy": 0.9148936170,
-    "macro_f1": 0.9124742733,
-    "training_time_seconds": 58.08,
-    "training_loss": 0.2778965075
+    "accuracy": 0.9163120567,
+    "macro_f1": 0.9137468136,
+    "training_time_seconds": 53.63,
+    "training_loss": 0.2901459417,
+    "validation_accuracy": 0.9291784703,
+    "validation_macro_f1": 0.9262017953
 }

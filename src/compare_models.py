@@ -15,6 +15,12 @@ with open(
 ) as file:
     metrics = json.load(file)
 
+# Load the latest DistilBERT training results
+with open(
+    RESULTS_DIR / "distilbert_metrics.json",
+    encoding="utf-8"
+) as file:
+    distilbert_training = json.load(file)
 
 # Build comparison from actual benchmark results
 comparison = [
@@ -32,7 +38,7 @@ comparison = [
         "Macro F1": metrics["distilbert"]["macro_f1"],
         "Inference Time (seconds)": metrics["distilbert"]["inference_time_seconds"],
         "Inference (ms/sample)": metrics["distilbert"]["inference_ms_per_sample"],
-        "Training Time (seconds)": None,
+        "Training Time (seconds)": distilbert_training["training_time_seconds"],
     },
 ]
 

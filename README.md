@@ -103,6 +103,150 @@ Week-3-Assessment-Task-4-Transformers_Fine_Tuning_and_Serving/
 ```
 Note: `model.safetensors` is not stored in GitHub; it must be downloaded from the Hugging Face model repository before running the API.
 
+## Quick Start: Setup and Run Every Project File (Windows PowerShell)
+
+Run the commands below from the **project root folder** (the folder that contains `requirements.txt`, `src/`, `app/`, and `notebooks/`). The commands use the module form (`python -m ...`) so Python uses the active virtual environment.
+
+### A. Clone the repository and install dependencies
+
+```powershell
+# Clone the GitHub repository
+git clone https://github.com/kalyanasundar66/Week-3-Assessment-Task-4-Transformers_Fine_Tuning_and_Serving.git
+
+# Move into the project folder
+cd Week-3-Assessment-Task-4-Transformers_Fine_Tuning_and_Serving
+
+# Create and activate the virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# Upgrade pip and install dependencies
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+If PowerShell blocks virtual-environment activation, run this once in the same PowerShell window and activate again:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.\.venv\Scripts\Activate.ps1
+```
+
+### B. Download the fine-tuned model
+
+The large model weights are hosted on Hugging Face, not in the GitHub repository. Download them before running the fine-tuned model test, CPU benchmark, model comparison, or API.
+
+```powershell
+python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='kalyanasundar/distilbert-week3-task4', local_dir='models/distilbert_finetuned')"
+```
+
+Check that this file exists after downloading:
+
+```powershell
+Test-Path .\models\distilbert_finetuned\model.safetensors
+```
+
+The command should return `True`.
+
+### C. Run each Python script by its filename
+
+Run these commands from the project root, with `.venv` activated.
+
+| File name | Command | What it runs / creates |
+|---|---|---|
+| `src/tokenizer_demo.py` | `python -m src.tokenizer_demo` | Demonstrates DistilBERT tokens, input IDs, attention masks, and batch shapes. |
+| `src/pipeline_demo.py` | `python -m src.pipeline_demo` | Runs the sentiment-analysis and named entity recognition pipelines. |
+| `src/baseline_and_timing.py` | `python -m src.baseline_and_timing` | Runs the standalone TF-IDF + Logistic Regression baseline and writes `results/tfidf_metrics.json`. This script uses its own stratified 80/20 split. |
+| `src/test_finetuned_model.py` | `python -m src.test_finetuned_model` | Loads the downloaded fine-tuned DistilBERT model and runs sample predictions. |
+| `src/benchmark_cpu.py` | `python -m src.benchmark_cpu` | Measures CPU inference for TF-IDF and DistilBERT on the controlled test split; writes `results/cpu_benchmark_metrics.json`. |
+| `src/compare_models.py` | `python -m src.compare_models` | Creates the model comparison metrics, CSV table, and comparison visualizations under `results/`. Run after the CPU benchmark. |
+
+**Recommended execution order:**
+
+```powershell
+python -m src.tokenizer_demo
+python -m src.pipeline_demo
+python -m src.baseline_and_timing
+python -m src.test_finetuned_model
+python -m src.benchmark_cpu
+python -m src.compare_models
+```
+
+The tokenizer and pipeline demonstrations use pretrained Hugging Face models and may download model files the first time they run. The fine-tuned model test, benchmark, and comparison require the model download in section B. Benchmark timings can vary with CPU load and hardware.
+
+### D. Run the fine-tuning notebook (Google Colab)
+
+Notebook:
+`notebooks/Task4_DistilBERT_Fine_Tuning.ipynb`
+
+1. Open Google Colab.
+2. Upload `Task4_DistilBERT_Fine_Tuning.ipynb`.
+3. Upload `data/text_dataset.csv` to the Colab `/content` directory.
+4. Select Runtime > Change runtime type > T4 GPU.
+5. Run all notebook cells from top to bottom.
+
+The notebook trains DistilBERT for 3 epochs using the Hugging Face Trainer API.
+It selects the best checkpoint using validation macro F1 and reserves
+the test dataset for final evaluation.
+
+After training, the notebook saves the fine-tuned model and tokenizer
+in `/content/distilbert_finetuned/` and provides a ZIP download.
+
+The notebook saves its training summary as `/content/distilbert_metrics.json` in Colab. Download that file and place it in the project `results/` folder as `results/distilbert_metrics.json` to keep the repository's training metrics synchronized.
+
+### E. Start the FastAPI application (`app/api.py`)
+
+Make sure the model has been downloaded into `models/distilbert_finetuned/`. Start the API from the project root:
+
+```powershell
+python -m uvicorn app.api:app --reload
+```
+
+Keep this PowerShell window open while using the API. Open these URLs in a browser:
+
+- API home: http://127.0.0.1:8000/
+- Swagger interactive documentation: http://127.0.0.1:8000/docs
+
+To stop the API, press `Ctrl + C` in the PowerShell window running Uvicorn.
+
+### F. Test the API from a second PowerShell window
+
+Activate the same virtual environment in the second window if needed, then send a prediction request:
+
+```powershell
+$body = @{
+    text = "Computer graphics is used to create images, animations and visual effects."
+} | ConvertTo-Json
+
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/predict" -Method Post -ContentType "application/json" -Body $body
+```
+
+The response contains the input text, predicted category, and confidence score. The predicted category should be one of `comp.graphics`, `rec.sport.baseball`, `sci.med`, or `talk.politics.misc`.
+
+Test whitespace-only input validation:
+
+```powershell
+try {
+    Invoke-RestMethod -Uri "http://127.0.0.1:8000/predict" -Method Post -ContentType "application/json" -Body '{"text":"   "}'
+} catch {
+    $_.Exception.Response.StatusCode
+    $_.ErrorDetails.Message
+}
+```
+
+Expected result: HTTP `422 Unprocessable Entity` with the message `Text cannot be empty.`
+
+### G. Which files are run directly?
+
+- **Run as Python modules:** the six files inside `src/` listed in section C.
+- **Run as a notebook:** `notebooks/Task4_DistilBERT_Fine_Tuning.ipynb` using Google Colab, as it expects the Colab `/content` directory and `google.colab` utilities.
+- **Run through Uvicorn:** `app/api.py` using `python -m uvicorn app.api:app --reload`. Do not start it by double-clicking the file.
+- **Input data:** `data/text_dataset.csv` is read by the notebook/scripts; it is not a program to execute.
+- **Dependencies/configuration:** `requirements.txt` is installed with pip; `.gitignore` is used by Git; neither is run as a Python program.
+- **Generated outputs:** JSON, CSV, PNG, TXT, model, and screenshot files under `results/`, `models/`, and `screenshots/` are outputs or supporting assets, not scripts to execute.
+
+---
+
 
 ## 1. Dataset
 
@@ -406,7 +550,7 @@ models/distilbert_finetuned/
 After the download completes, start the FastAPI application:
 
 ```powershell
-uvicorn app.api:app --reload
+python -m uvicorn app.api:app --reload
 ```
 
 Open the API documentation:
@@ -440,9 +584,9 @@ Both models were evaluated on the same 705 held-out test samples. The CPU infere
 |---|---:|---:|
 | Accuracy | 83.97% | **91.63%** |
 | Macro F1-score | 83.72% | **91.37%** |
-| Total inference time (seconds; all 705 test samples) | 0.6574 sec | 33.5373 sec |
-| Average inference time (milliseconds per sample) | 0.9325 ms/sample | 47.5707 ms/sample |
-| Training time | 0.6485 sec (CPU) | 53.63 sec (Tesla T4 GPU; not directly comparable) |
+| Total inference time (seconds; all 705 test samples) | 0.7870 sec | 34.9471 sec |
+| Average inference time (milliseconds per sample) | 1.1163 ms/sample | 49.5703 ms/sample |
+| Training time | 0.6680 sec (CPU) | 53.63 sec (Tesla T4 GPU; not directly comparable) |
 
 ### CPU Benchmark Methodology
 
@@ -450,7 +594,7 @@ Both models were evaluated on the same 705 held-out test samples. The CPU infere
 - Device used for both inference benchmarks: CPU.
 - Evaluation set: the same 705 held-out test samples.
 - Total inference time is the elapsed time for all 705 test samples; per-sample time is the total divided by 705 and is reported in milliseconds per sample.
-- Latest local run: TF-IDF training 0.6485 seconds, inference 0.6574 seconds (0.9325 ms/sample); DistilBERT inference 33.5373 seconds (47.5707 ms/sample).
+- Latest local run: TF-IDF training 0.668027 seconds, inference 0.787006 seconds (1.1163 ms/sample); DistilBERT training 53.63 seconds on an NVIDIA Tesla T4 GPU and inference 34.947094 seconds (49.5703 ms/sample) on the local CPU.
 - Both models were evaluated using the same dataset split and label targets.
 - Inference timing excludes five warm-up runs and measures per-sample prediction.
 - DistilBERT training was performed separately on an NVIDIA Tesla T4 GPU. Its GPU training time is shown for reference only and is not a controlled comparison with TF-IDF CPU training time.
@@ -461,7 +605,7 @@ Both models were evaluated on the same 705 held-out test samples. The CPU infere
 - DistilBERT achieved 91.63% test accuracy, compared with 83.97% for TF-IDF.
 - DistilBERT achieved a test macro F1-score of 91.37%, compared with 83.72% for TF-IDF.
 - DistilBERT improved accuracy by 7.66 percentage points and macro F1-score by 7.65 percentage points.
-- TF-IDF inference was faster on the tested CPU: 0.9325 ms per sample, compared with 47.5707 ms per sample for DistilBERT.
+- TF-IDF inference was faster on the tested CPU: 1.1163 ms per sample, compared with 49.5703 ms per sample for DistilBERT.
 - These results illustrate the trade-off: DistilBERT achieved stronger classification performance, while TF-IDF required less CPU inference time.
 
 ### Generated Comparison Files
@@ -523,7 +667,7 @@ Make sure you have downloaded the fine-tuned model using the instructions in **D
 Start the API:
 
 ```powershell
-uvicorn app.api:app --reload
+python -m uvicorn app.api:app --reload
 ```
 
 Open the Swagger documentation:

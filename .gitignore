@@ -41,3 +41,5 @@ project_file_list.txt
 
 # IDE files
 .vscode/
+
+models/distilbert_finetuned/.gitattributes

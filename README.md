@@ -214,7 +214,7 @@ Three example sentences were evaluated:
 2. The movie was boring and I did not like it.
 3. The new technology is amazing and very useful.
 
-The pipeline returns a sentiment label and confidence score.
+The pipeline returns a sentiment label and confidence score. In the latest local run, all three sentiment predictions completed successfully.
 
 ### 3.2 Named Entity Recognition
 
@@ -286,6 +286,8 @@ Entity: Paul Allen | Type: PER | Confidence: 0.9997
 ALL PIPELINE DEMONSTRATIONS COMPLETED!
 =================================================================
 ```
+
+**Runtime note:** The NER checkpoint emitted a non-blocking message that BERT pooler weights were unused when initializing the token-classification model. The NER model loaded successfully and returned the expected entities.
 
 ### Run both pipeline demonstrations
 
@@ -426,11 +428,11 @@ A traditional machine learning baseline was implemented using:
 - Maximum iterations: 1,000
 - Balanced class weights
 
-For the controlled comparison, TF-IDF was trained on the same 2,465 training samples used by the DistilBERT training split and evaluated on the same held-out test set of 705 samples.
+The standalone script `src/baseline_and_timing.py` uses a separate stratified 80/20 split and writes `results/tfidf_metrics.json`. Those standalone metrics are not used for the controlled comparison below. For the controlled comparison, the benchmark script trains TF-IDF on the same 2,465 training samples used by the DistilBERT training split and evaluates it on the same held-out test set of 705 samples.
 
 ## 6. TF-IDF vs Fine-Tuned DistilBERT Comparison
 
-Both models were evaluated on the same 705 held-out test samples. The CPU inference benchmark was run on the same local Intel CPU for both models.
+Both models were evaluated on the same 705 held-out test samples. The CPU inference benchmark was run on the same local Intel CPU for both models. The figures below reflect the latest completed local benchmark run; timings can vary slightly between runs.
 
 ### Final Comparison Table
 
@@ -438,9 +440,9 @@ Both models were evaluated on the same 705 held-out test samples. The CPU infere
 |---|---:|---:|
 | Accuracy | 83.97% | **91.63%** |
 | Macro F1-score | 83.72% | **91.37%** |
-| Total inference time (seconds; all 705 test samples) | 1.0128 sec | 40.7413 sec |
-| Average inference time (milliseconds per sample) | 1.4366 ms/sample | 57.7890 ms/sample |
-| Training time | 1.1272 sec (CPU) | 53.63 sec (Tesla T4 GPU; not directly comparable) |
+| Total inference time (seconds; all 705 test samples) | 0.6574 sec | 33.5373 sec |
+| Average inference time (milliseconds per sample) | 0.9325 ms/sample | 47.5707 ms/sample |
+| Training time | 0.6485 sec (CPU) | 53.63 sec (Tesla T4 GPU; not directly comparable) |
 
 ### CPU Benchmark Methodology
 
@@ -448,6 +450,7 @@ Both models were evaluated on the same 705 held-out test samples. The CPU infere
 - Device used for both inference benchmarks: CPU.
 - Evaluation set: the same 705 held-out test samples.
 - Total inference time is the elapsed time for all 705 test samples; per-sample time is the total divided by 705 and is reported in milliseconds per sample.
+- Latest local run: TF-IDF training 0.6485 seconds, inference 0.6574 seconds (0.9325 ms/sample); DistilBERT inference 33.5373 seconds (47.5707 ms/sample).
 - Both models were evaluated using the same dataset split and label targets.
 - Inference timing excludes five warm-up runs and measures per-sample prediction.
 - DistilBERT training was performed separately on an NVIDIA Tesla T4 GPU. Its GPU training time is shown for reference only and is not a controlled comparison with TF-IDF CPU training time.
@@ -458,7 +461,7 @@ Both models were evaluated on the same 705 held-out test samples. The CPU infere
 - DistilBERT achieved 91.63% test accuracy, compared with 83.97% for TF-IDF.
 - DistilBERT achieved a test macro F1-score of 91.37%, compared with 83.72% for TF-IDF.
 - DistilBERT improved accuracy by 7.66 percentage points and macro F1-score by 7.65 percentage points.
-- TF-IDF inference was faster on the tested CPU: 1.4366 ms per sample, compared with 57.7890 ms per sample for DistilBERT.
+- TF-IDF inference was faster on the tested CPU: 0.9325 ms per sample, compared with 47.5707 ms per sample for DistilBERT.
 - These results illustrate the trade-off: DistilBERT achieved stronger classification performance, while TF-IDF required less CPU inference time.
 
 ### Generated Comparison Files

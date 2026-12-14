@@ -56,11 +56,11 @@ Transformers_Fine_Tuning_and_Serving/
 │   └── distilbert_finetuned/
 │       ├── config.json
 │       ├── label_mapping.json
-│       ├── model.safetensors
 │       ├── tokenizer.json
 │       ├── tokenizer_config.json
 │       └── training_args.bin
 │
+|
 ├── notebooks/
 │   └── Task4_DistilBERT_Fine_Tuning.ipynb
 │
@@ -91,6 +91,9 @@ Transformers_Fine_Tuning_and_Serving/
 ├── requirements.txt
 └── README.md
 ```
+Note: model.safetensors is downloaded separately
+from Hugging Face Hub before running the API.
+
 
 ## 1. Dataset
 
@@ -229,12 +232,65 @@ The directory contains:
 
 - `config.json`
 - `label_mapping.json`
-- `model.safetensors`
 - `tokenizer.json`
 - `tokenizer_config.json`
 - `training_args.bin`
 
+The large `model.safetensors` file is hosted separately on Hugging Face Hub and must be downloaded before running the API.
+
 The model can be loaded locally for evaluation and API inference without repeating the training process.
+
+## Download the Fine-Tuned Model
+
+The fine-tuned DistilBERT model is hosted on Hugging Face Hub because the model weights exceed GitHub's individual file size limit.
+
+**Hugging Face Model Repository:**
+
+https://huggingface.co/kalyanasundar/distilbert-week3-task4
+
+### Setup and Download Instructions
+
+After cloning the GitHub repository, open PowerShell in the project directory and create a virtual environment:
+
+```powershell
+python -m venv .venv
+```
+
+Activate the virtual environment:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install the project dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+Download the fine-tuned model into the expected directory:
+
+```powershell
+python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='kalyanasundar/distilbert-week3-task4', local_dir='models/distilbert_finetuned')"
+```
+
+The downloaded model weights will be saved in:
+
+```text
+models/distilbert_finetuned/
+```
+
+After the download completes, start the FastAPI application:
+
+```powershell
+uvicorn app.api:app --reload
+```
+
+Open the API documentation:
+
+http://127.0.0.1:8000/docs
+
+**Note:** The model weights are hosted on Hugging Face Hub and are not committed to the GitHub repository. Download the model before starting the API.
 
 ## 5. TF-IDF Baseline
 
@@ -299,7 +355,7 @@ The following files are generated automatically by the comparison script:
 python -m src.compare_models
 ```
 
-The script trains the TF-IDF baseline, loads the saved DistilBERT model, evaluates both models and generates the comparison files.
+The comparison script generates the comparison CSV, JSON metrics and visualization files using the previously recorded evaluation results.
 
 ## 7. FastAPI Model Serving
 
@@ -320,7 +376,23 @@ The application loads the fine-tuned DistilBERT tokenizer and model when the API
 
 ### Start the API
 
-Activate the virtual environment and run:
+If you have not already set up the project, create and activate a virtual environment and install the dependencies:
+
+```powershell
+python -m venv .venv
+```
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+```powershell
+pip install -r requirements.txt
+```
+
+Make sure you have downloaded the fine-tuned model using the instructions in **Download the Fine-Tuned Model**.
+
+Start the API:
 
 ```powershell
 uvicorn app.api:app --reload

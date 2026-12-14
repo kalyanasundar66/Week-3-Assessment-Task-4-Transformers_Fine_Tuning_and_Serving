@@ -115,9 +115,10 @@ The dataset contains four categories for multi-class text classification.
 |---|---:|
 | Total records | 3,523 |
 | Number of classes | 4 |
-| Training samples | 2,818 |
+| Training samples | 2,465 |
+| Validation samples | 353 |
 | Testing samples | 705 |
-| Training/testing split | 80/20 |
+| Training/validation/testing split | 70/10/20 |
 | Random state | 42 |
 | Missing values | 0 |
 
@@ -130,7 +131,7 @@ The dataset contains four categories for multi-class text classification.
 | `sci.med` | Medical and healthcare discussions |
 | `talk.politics.misc` | Political discussions |
 
-A stratified 80/20 train-test split was used to maintain the class distribution across training and testing datasets.
+A stratified 70/10/20 split was used: 70% for training, 10% for validation and 20% for final testing. The validation set was used for checkpoint selection; the held-out test set was reserved for final evaluation.
 
 ## 2. DistilBERT Tokenizer Demonstration
 
@@ -203,17 +204,19 @@ The model was fine-tuned for four-class sequence classification using the Huggin
 | Learning rate | 0.00002 |
 | Weight decay | 0.01 |
 | Training device | NVIDIA Tesla T4 GPU |
-| Training time | 58.08 seconds |
+| Training time | 53.63 seconds |
 
-The best model was selected using macro F1-score as the evaluation metric.
+The best model was selected using validation macro F1-score. The test set was kept separate and used only for final evaluation.
 
 ### Training Results
 
 | Metric | Result |
 |---|---:|
-| Training loss | 0.2779 |
-| Accuracy | 91.49% |
-| Macro F1-score | 91.25% |
+| Training loss | 0.2901 |
+| Test accuracy | 91.63% |
+| Test macro F1-score | 91.37% |
+| Validation accuracy | 92.92% |
+| Validation macro F1-score | 92.62% |
 
 ### Classification Report
 
@@ -221,12 +224,12 @@ The following classification report was obtained from the held-out test dataset:
 
 | Class | Precision | Recall | F1-score | Support |
 |---|---:|---:|---:|---:|
-| comp.graphics | 0.93 | 0.95 | 0.94 | 185 |
-| rec.sport.baseball | 0.87 | 0.94 | 0.90 | 186 |
-| sci.med | 0.94 | 0.93 | 0.93 | 186 |
-| talk.politics.misc | 0.93 | 0.82 | 0.87 | 148 |
-| **Macro Average** | **0.92** | **0.91** | **0.91** | **705** |
-| **Weighted Average** | **0.92** | **0.91** | **0.91** | **705** |
+| comp.graphics | 0.95 | 0.95 | 0.95 | 185 |
+| rec.sport.baseball | 0.92 | 0.92 | 0.92 | 186 |
+| sci.med | 0.93 | 0.91 | 0.92 | 186 |
+| talk.politics.misc | 0.85 | 0.87 | 0.86 | 148 |
+| **Macro Average** | **0.91** | **0.91** | **0.91** | **705** |
+| **Weighted Average** | **0.92** | **0.92** | **0.92** | **705** |
 
 ### Saved Model
 
@@ -242,7 +245,8 @@ The directory contains:
 - `label_mapping.json`
 - `tokenizer.json`
 - `tokenizer_config.json`
-- `training_args.bin`
+- `training_args.bin` (if included in the downloaded artifact)
+- `model.safetensors` (downloaded from Hugging Face Hub)
 
 The large `model.safetensors` file is hosted separately on Hugging Face Hub and must be downloaded before running the API.
 
@@ -322,7 +326,7 @@ A traditional machine learning baseline was implemented using:
 | Training time | 0.836352 seconds |
 | Inference time | 0.048877 seconds |
 
-The baseline was evaluated using a stratified 80/20 train-test split with random seed 42.
+The baseline results shown here were produced using a stratified train-test split with random seed 42. The DistilBERT notebook now uses a stratified 70/10/20 train-validation-test split.
 
 ## 6. TF-IDF vs Fine-Tuned DistilBERT Comparison
 
@@ -332,22 +336,21 @@ Both models were evaluated using the same stratified test dataset containing 705
 
 | Evaluation Metric | TF-IDF + Logistic Regression | Fine-tuned DistilBERT |
 |---|---:|---:|
-| Accuracy | 84.40% | **91.49%** |
-| Macro F1-score | 84.20% | **91.25%** |
-| Training time | 0.836352 sec | 58.08 sec |
-| Inference time | 0.048877 sec | 31.574029 sec |
+| Accuracy | 84.40% | **91.63%** |
+| Macro F1-score | 84.20% | **91.37%** |
+| Training time | 0.836352 sec | 53.63 sec* |
+| Inference time | 0.048877 sec | Not reported in this comparison* |
 
 ### Performance Analysis
 
-- DistilBERT achieved an accuracy of 91.49%, compared with 84.40% for TF-IDF.
-- DistilBERT improved accuracy by approximately 7.09 percentage points.
-- DistilBERT achieved a macro F1-score of 91.25%, compared with 84.20% for TF-IDF.
-- TF-IDF required less training time and inference time in the recorded measurements.
-- DistilBERT provided better classification performance but required more computational resources.
+- DistilBERT achieved 91.63% test accuracy, compared with 84.40% for the TF-IDF baseline.
+- DistilBERT achieved a test macro F1-score of 91.37%, compared with 84.20% for TF-IDF.
+- DistilBERT improved accuracy by 7.23 percentage points on the reported results.
+- TF-IDF is a lightweight traditional baseline; DistilBERT uses a pretrained Transformer and requires greater computational resources.
 
-**Timing note:** TF-IDF training and inference times were measured on the local machine. DistilBERT training time was recorded during fine-tuning on an NVIDIA Tesla T4 GPU, while its inference time was measured separately on CPU. These timings were not measured under identical hardware conditions and should not be treated as a direct hardware-controlled performance comparison.
+*Timing note: DistilBERT training time (53.63 seconds) was measured on an NVIDIA Tesla T4 GPU. TF-IDF timing was measured separately on the local machine. The hardware and training conditions differ, so the training times are provided as recorded measurements, not as a controlled speed comparison. The earlier CPU inference timing for DistilBERT is omitted because it was not benchmarked under the same controlled conditions as TF-IDF.
 
-**Evaluation limitation:** The test set was used during model evaluation and best-epoch selection. Therefore, the reported DistilBERT test metrics may be optimistic. An independent validation set and untouched test set would provide a more reliable estimate of generalization performance.
+**Evaluation protocol:** The updated fine-tuning notebook uses separate training, validation and test sets. The validation set is used for checkpoint selection, and the held-out test set is used for final evaluation.
 
 ### Generated Comparison Files
 
@@ -499,7 +502,7 @@ The `screenshots/` directory contains evidence of the completed implementation.
 
 This project demonstrates a complete NLP workflow using Hugging Face Transformers, from text preprocessing and tokenization to model fine-tuning, evaluation and API deployment.
 
-The fine-tuned DistilBERT model achieved **91.49% accuracy and a 91.25% macro F1-score**, outperforming the TF-IDF + Logistic Regression baseline, which achieved 84.40% accuracy and an 84.20% macro F1-score.
+The fine-tuned DistilBERT model achieved **91.63% test accuracy and a 91.37% test macro F1-score**, outperforming the reported TF-IDF + Logistic Regression baseline results of 84.40% accuracy and 84.20% macro F1-score.
 
 The results show that DistilBERT provides stronger classification performance on this dataset, while TF-IDF offers faster training and inference.
 

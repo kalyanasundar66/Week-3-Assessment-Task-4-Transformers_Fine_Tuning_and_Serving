@@ -1,0 +1,16 @@
+[
+    {
+        "Model": "TF-IDF + Logistic Regression",
+        "Accuracy": 0.844,
+        "Macro F1": 0.842,
+        "Training Time (seconds)": 0.66,
+        "Inference Time (seconds)": 0.0388
+    },
+    {
+        "Model": "DistilBERT Fine-tuned",
+        "Accuracy": 0.9149,
+        "Macro F1": 0.9125,
+        "Training Time (seconds)": 58.08,
+        "Inference Time (seconds)": 31.574
+    }
+]

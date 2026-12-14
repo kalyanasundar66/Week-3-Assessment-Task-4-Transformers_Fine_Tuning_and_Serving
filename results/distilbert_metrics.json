@@ -1,0 +1,12 @@
+
+{
+    "model": "distilbert-base-uncased",
+    "device": "NVIDIA Tesla T4",
+    "epochs": 3,
+    "training_samples": 2818,
+    "testing_samples": 705,
+    "accuracy": 0.9148936170,
+    "macro_f1": 0.9124742733,
+    "training_time_seconds": 58.08,
+    "training_loss": 0.2778965075
+}

@@ -40,6 +40,7 @@ def home():
 @app.post("/predict", response_model=PredictionResponse)
 def predict(request: PredictionRequest):
 
+    # min_length=1 rejects an empty string; strip() also catches whitespace-only input.
     text = request.text.strip()
 
     if not text:

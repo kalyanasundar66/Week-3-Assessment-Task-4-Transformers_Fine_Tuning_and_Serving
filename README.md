@@ -480,7 +480,7 @@ python -m src.benchmark_cpu
 python -m src.compare_models
 ```
 
-**Evaluation protocol:** The fine-tuning notebook uses separate training, validation and test sets. The validation set is used for checkpoint selection, and the held-out test set is reserved for final evaluation. The controlled baseline comparison uses the same training and test partitions.
+**Evaluation protocol:** The fine-tuning notebook uses separate training, validation and test sets. The validation set is used for checkpoint selection, and the held-out test set is reserved for final evaluation. The controlled baseline comparison uses the same training and test partitions. The earlier timing pair measured under different setups is not used in this comparison.
 
 ## 7. FastAPI Model Serving
 
@@ -545,19 +545,28 @@ The following response is transcribed from the successful `/predict` request sho
 {
   "text": "Computer graphics is used to create images, animations and visual effects.",
   "label": "comp.graphics",
-  "confidence": 0.9824
+  "confidence": 0.9835
 }
 ```
 
-The confidence value `0.9824` is the actual value displayed in the captured API response for this input. Confidence can vary for different input text.
+The confidence value `0.9835` is the actual value displayed in the captured API response for this input. Confidence can vary for different input text.
 
 ### Empty Text Validation
 
-An empty or whitespace-only text request is rejected with HTTP status code:
+An empty or whitespace-only text request is rejected with HTTP status code `422 Unprocessable Entity`. The request model uses `min_length=1` for empty strings, and the endpoint additionally applies `strip()` followed by an explicit empty-value check. This second check is what rejects a value such as `"   "` before tokenization or inference.
 
-`422 Unprocessable Entity`
+To test whitespace-only input in PowerShell while the API is running:
 
-This ensures that the API does not process invalid text input.
+```powershell
+try {
+    Invoke-RestMethod -Uri "http://127.0.0.1:8000/predict" -Method Post -ContentType "application/json" -Body '{"text":"   "}'
+} catch {
+    $_.Exception.Response.StatusCode
+    $_.ErrorDetails.Message
+}
+```
+
+The expected status is `422 Unprocessable Entity`.
 
 ## 8. Testing the Fine-Tuned Model
 

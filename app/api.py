@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 
 import torch
@@ -53,7 +53,7 @@ def predict(request: PredictionRequest):
         return_tensors="pt",
         truncation=True,
         padding=True,
-        max_length=128,
+        max_length=256,
         return_token_type_ids=False
     )
 

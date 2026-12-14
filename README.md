@@ -1,4 +1,4 @@
-# Week 3 – Task 4: Transformers — Fine-Tuning and Serving
+﻿# Week 3 â€“ Task 4: Transformers â€” Fine-Tuning and Serving
 
 ## Project Overview
 
@@ -45,51 +45,53 @@ The application classifies text into one of four categories:
 
 ```text
 Transformers_Fine_Tuning_and_Serving/
-│
-├── app/
-│   └── api.py
-│
-├── data/
-│   └── text_dataset.csv
-│
-├── models/
-│   └── distilbert_finetuned/
-│       ├── config.json
-│       ├── label_mapping.json
-│       ├── tokenizer.json
-│       ├── tokenizer_config.json
-│       └── training_args.bin
-│
+â”‚
+â”œâ”€â”€ app/
+â”‚   â””â”€â”€ api.py
+â”‚
+â”œâ”€â”€ data/
+â”‚   â””â”€â”€ text_dataset.csv
+â”‚
+â”œâ”€â”€ models/
+â”‚   â””â”€â”€ distilbert_finetuned/
+â”‚       â”œâ”€â”€ config.json
+â”‚       â”œâ”€â”€ label_mapping.json
+â”‚       â”œâ”€â”€ tokenizer.json
+â”‚       â”œâ”€â”€ tokenizer_config.json
+â”‚       â””â”€â”€ training_args.bin
+â”‚
 |
-├── notebooks/
-│   └── Task4_DistilBERT_Fine_Tuning.ipynb
-│
+â”œâ”€â”€ notebooks/
+â”‚   â””â”€â”€ Task4_DistilBERT_Fine_Tuning.ipynb
+â”‚
 ├── results/
 │   ├── comparison_metrics.json
 │   ├── comparison_table.csv
 │   ├── comparison_table.png
 │   ├── comparison_chart.png
-│   └── distilbert_metrics.json
-│
-├── screenshots/
-│   ├── 01_api_home.png
-│   ├── 02_model_loading.png
-│   ├── 03_api_prediction.png
-│   ├── 04_empty_text_validation.png
-│   ├── 05_test_sports.png
-│   ├── 06_test_medical.png
-│   ├── 07_test_politics.png
-│   └── 08_comparison_table.png
-│
+│   ├── distilbert_metrics.json
+│   ├── tfidf_metrics.json
+│   ├── tokenizer_output.txt
+│   └── pipeline_output.txt
+â”œâ”€â”€ screenshots/
+â”‚   â”œâ”€â”€ 01_api_home.png
+â”‚   â”œâ”€â”€ 02_api_endpoints.png
+â”‚   â”œâ”€â”€ 03_api_prediction.png
+â”‚   â”œâ”€â”€ 04_empty_text_validation.png
+â”‚   â”œâ”€â”€ 05_test_sports.png
+â”‚   â”œâ”€â”€ 06_test_medical.png
+â”‚   â”œâ”€â”€ 07_test_politics.png
+â”‚   â””â”€â”€ 08_comparison_table.png
+â”‚
 ├── src/
+│   ├── baseline_and_timing.py
 │   ├── compare_models.py
 │   ├── pipeline_demo.py
 │   ├── test_finetuned_model.py
 │   └── tokenizer_demo.py
-│
-├── .gitignore
-├── requirements.txt
-└── README.md
+â”œâ”€â”€ .gitignore
+â”œâ”€â”€ requirements.txt
+â””â”€â”€ README.md
 ```
 Note: model.safetensors is downloaded separately
 from Hugging Face Hub before running the API.
@@ -311,8 +313,10 @@ A traditional machine learning baseline was implemented using:
 |---|---:|
 | Accuracy | 84.40% |
 | Macro F1-score | 84.20% |
-| Training time | 0.66 seconds |
-| Inference time | 0.0388 seconds |
+| Training time | 0.836352 seconds |
+| Inference time | 0.048877 seconds |
+
+The baseline was evaluated using a stratified 80/20 train-test split with random seed 42.
 
 ## 6. TF-IDF vs Fine-Tuned DistilBERT Comparison
 
@@ -324,18 +328,20 @@ Both models were evaluated using the same stratified test dataset containing 705
 |---|---:|---:|
 | Accuracy | 84.40% | **91.49%** |
 | Macro F1-score | 84.20% | **91.25%** |
-| Training time | **0.66 sec** | 58.08 sec |
-| Inference time | **0.0388 sec** | 31.5740 sec |
+| Training time | 0.836352 sec | 58.08 sec |
+| Inference time | 0.048877 sec | 31.574029 sec |
 
 ### Performance Analysis
 
 - DistilBERT achieved an accuracy of 91.49%, compared with 84.40% for TF-IDF.
 - DistilBERT improved accuracy by approximately 7.09 percentage points.
 - DistilBERT achieved a macro F1-score of 91.25%, compared with 84.20% for TF-IDF.
-- TF-IDF required less training time and inference time.
+- TF-IDF required less training time and inference time in the recorded measurements.
 - DistilBERT provided better classification performance but required more computational resources.
 
-**Timing note:** DistilBERT training time was recorded during fine-tuning on an NVIDIA Tesla T4 GPU. The comparison inference measurements were performed on CPU. Training and inference timings should therefore be interpreted in the context of their respective hardware environments.
+**Timing note:** TF-IDF training and inference times were measured on the local machine. DistilBERT training time was recorded during fine-tuning on an NVIDIA Tesla T4 GPU, while its inference time was measured separately on CPU. These timings were not measured under identical hardware conditions and should not be treated as a direct hardware-controlled performance comparison.
+
+**Evaluation limitation:** The test set was used during model evaluation and best-epoch selection. Therefore, the reported DistilBERT test metrics may be optimistic. An independent validation set and untouched test set would provide a more reliable estimate of generalization performance.
 
 ### Generated Comparison Files
 
@@ -343,19 +349,11 @@ The following files are generated automatically by the comparison script:
 
 | File | Description |
 |---|---|
+| `tfidf_metrics.json` | TF-IDF baseline evaluation and timing metrics |
 | `comparison_metrics.json` | Structured evaluation metrics |
 | `comparison_table.csv` | Model comparison data |
 | `comparison_table.png` | Comparison table image |
 | `comparison_chart.png` | Accuracy and macro F1 bar chart |
-| `distilbert_metrics.json` | Fine-tuning evaluation metrics |
-
-### Run the comparison
-
-```powershell
-python -m src.compare_models
-```
-
-The comparison script generates the comparison CSV, JSON metrics and visualization files using the previously recorded evaluation results.
 
 ## 7. FastAPI Model Serving
 
@@ -459,13 +457,17 @@ The `screenshots/` directory contains evidence of the completed implementation.
 | Screenshot | Description |
 |---|---|
 | `01_api_home.png` | FastAPI Swagger home page |
-| `02_model_loading.png` | Fine-tuned model loading evidence |
+| `02_api_endpoints.png` | FastAPI Swagger UI showing GET and POST endpoints |
 | `03_api_prediction.png` | Successful prediction request and response |
 | `04_empty_text_validation.png` | HTTP 422 validation response |
 | `05_test_sports.png` | Sports category prediction |
 | `06_test_medical.png` | Medical category prediction |
 | `07_test_politics.png` | Politics category prediction |
 | `08_comparison_table.png` | TF-IDF and DistilBERT comparison table |
+| `api_prediction_computer_graphics.png` | Successful computer graphics category prediction |
+| `api_prediction_medical.png` | Successful medical category prediction |
+| `api_prediction_politics.png` | Successful politics category prediction |
+| `api_prediction_sports.png` | Successful sports category prediction |
 
 ## 11. Concepts Practiced
 

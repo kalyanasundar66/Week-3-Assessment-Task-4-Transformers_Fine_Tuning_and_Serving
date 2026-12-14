@@ -1,0 +1,10 @@
+{
+    "model": "TF-IDF + Logistic Regression",
+    "random_seed": 42,
+    "training_samples": 2818,
+    "testing_samples": 705,
+    "accuracy": 0.8439716312,
+    "macro_f1": 0.8420242285,
+    "training_time_seconds": 0.836352,
+    "inference_time_seconds": 0.048877
+}

@@ -1,4 +1,4 @@
-﻿# Week 3 - Task 4: Transformers - Fine-Tuning and Serving
+# Week 3 - Task 4: Transformers - Fine-Tuning and Serving
 
 ## Project Overview
 
@@ -150,6 +150,53 @@ The tokenizer demonstrates:
 - **Input IDs:** Numerical IDs representing the tokens.
 - **Attention Mask:** Identifies actual input tokens and padding tokens.
 
+### Actual Tokenizer Output
+
+The following is the console output from the tokenizer demonstration:
+
+```text
+=================================================================
+DISTILBERT TOKENIZER DEMONSTRATION
+=================================================================
+
+Loading DistilBERT tokenizer...
+Tokenizer loaded successfully!
+
+TOKENIZER OUTPUT
+-----------------------------------------------------------------
+
+Sentence 1:
+Transformers are powerful models for natural language processing.
+
+Tokens:
+['[CLS]', 'transformers', 'are', 'powerful', 'models', 'for', 'natural', 'language', 'processing', '.', '[SEP]', '[PAD]', '[PAD]', '[PAD]', '[PAD]', '[PAD]', '[PAD]']
+
+Input IDs:
+[101, 19081, 2024, 3928, 4275, 2005, 3019, 2653, 6364, 1012, 102, 0, 0, 0, 0, 0, 0]
+
+Attention Mask:
+[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
+
+Sentence 2:
+I am learning how to fine-tune DistilBERT for text classification.
+
+Tokens:
+['[CLS]', 'i', 'am', 'learning', 'how', 'to', 'fine', '-', 'tune', 'di', '##sti', '##lbert', 'for', 'text', 'classification', '.', '[SEP]']
+
+Input IDs:
+[101, 1045, 2572, 4083, 2129, 2000, 2986, 1011, 8694, 4487, 16643, 23373, 2005, 3793, 5579, 1012, 102]
+
+Attention Mask:
+[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+BATCH INFORMATION
+-----------------------------------------------------------------
+Input IDs Shape: torch.Size([2, 17])
+Attention Mask Shape: torch.Size([2, 17])
+
+Tokenizer demonstration completed!
+```
+
 ### Run the tokenizer demonstration
 
 ```powershell
@@ -179,6 +226,67 @@ Three example sentences were evaluated:
 1. Sundar works at Google in California.
 2. Barack Obama visited Microsoft in Seattle.
 3. Microsoft was founded by Bill Gates and Paul Allen.
+
+### Actual Hugging Face Pipeline Output
+
+The following is the console output from the sentiment-analysis and NER demonstrations:
+
+```text
+=================================================================
+HUGGING FACE PIPELINE DEMONSTRATION
+=================================================================
+
+=================================================================
+SENTIMENT ANALYSIS PIPELINE
+=================================================================
+
+Loading sentiment analysis model...
+Sentiment model loaded successfully!
+
+SENTIMENT RESULTS
+-----------------------------------------------------------------
+
+Sentence: I really enjoyed learning about transformers and NLP.
+Predicted Sentiment: POSITIVE
+Confidence: 0.9997
+
+Sentence: The movie was boring and I did not like it.
+Predicted Sentiment: NEGATIVE
+Confidence: 0.9995
+
+Sentence: The new technology is amazing and very useful.
+Predicted Sentiment: POSITIVE
+Confidence: 0.9999
+
+=================================================================
+NAMED ENTITY RECOGNITION (NER) PIPELINE
+=================================================================
+
+Loading NER model...
+NER model loaded successfully!
+
+NER RESULTS
+-----------------------------------------------------------------
+
+Sentence: Sundar works at Google in California.
+Entity: Sundar | Type: PER | Confidence: 0.9821
+Entity: Google | Type: ORG | Confidence: 0.9986
+Entity: California | Type: LOC | Confidence: 0.9996
+
+Sentence: Barack Obama visited Microsoft in Seattle.
+Entity: Barack Obama | Type: PER | Confidence: 0.9995
+Entity: Microsoft | Type: ORG | Confidence: 0.9986
+Entity: Seattle | Type: LOC | Confidence: 0.9991
+
+Sentence: Microsoft was founded by Bill Gates and Paul Allen.
+Entity: Microsoft | Type: ORG | Confidence: 0.9984
+Entity: Bill Gates | Type: PER | Confidence: 0.9995
+Entity: Paul Allen | Type: PER | Confidence: 0.9997
+
+=================================================================
+ALL PIPELINE DEMONSTRATIONS COMPLETED!
+=================================================================
+```
 
 ### Run both pipeline demonstrations
 
@@ -331,8 +439,8 @@ Both models were evaluated on the same 705 held-out test samples. The CPU infere
 |---|---:|---:|
 | Accuracy | 83.97% | **91.63%** |
 | Macro F1-score | 83.72% | **91.37%** |
-| Inference time for 705 samples | 1.0128 sec | 40.7413 sec |
-| Inference time per sample | 1.4366 ms | 57.7890 ms |
+| Total inference time (seconds; all 705 test samples) | 1.0128 sec | 40.7413 sec |
+| Average inference time (milliseconds per sample) | 1.4366 ms/sample | 57.7890 ms/sample |
 | Training time | 1.1272 sec (CPU) | 53.63 sec (Tesla T4 GPU; not directly comparable) |
 
 ### CPU Benchmark Methodology
@@ -340,6 +448,7 @@ Both models were evaluated on the same 705 held-out test samples. The CPU infere
 - Hardware: Intel CPU (Intel64 Family 6 Model 142 Stepping 12).
 - Device used for both inference benchmarks: CPU.
 - Evaluation set: the same 705 held-out test samples.
+- Total inference time is the elapsed time for all 705 test samples; per-sample time is the total divided by 705 and is reported in milliseconds per sample.
 - Both models were evaluated using the same dataset split and label targets.
 - Inference timing excludes five warm-up runs and measures per-sample prediction.
 - DistilBERT training was performed separately on an NVIDIA Tesla T4 GPU. Its GPU training time is shown for reference only and is not a controlled comparison with TF-IDF CPU training time.
@@ -428,7 +537,9 @@ http://127.0.0.1:8000/docs
 }
 ```
 
-### Example Successful Response
+### Actual Successful Response
+
+The following response is transcribed from the successful `/predict` request shown in `screenshots/03_api_prediction.png`:
 
 ```json
 {
@@ -438,7 +549,7 @@ http://127.0.0.1:8000/docs
 }
 ```
 
-The confidence value above is illustrative; actual confidence depends on the input text and model prediction.
+The confidence value `0.9824` is the actual value displayed in the captured API response for this input. Confidence can vary for different input text.
 
 ### Empty Text Validation
 

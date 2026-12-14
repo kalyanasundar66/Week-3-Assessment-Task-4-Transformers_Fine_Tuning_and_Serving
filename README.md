@@ -1,4 +1,4 @@
-﻿# Week 3 â€“ Task 4: Transformers â€” Fine-Tuning and Serving
+﻿# Week 3 - Task 4: Transformers - Fine-Tuning and Serving
 
 ## Project Overview
 
@@ -45,53 +45,59 @@ The application classifies text into one of four categories:
 
 ```text
 Transformers_Fine_Tuning_and_Serving/
-â”‚
-â”œâ”€â”€ app/
-â”‚   â””â”€â”€ api.py
-â”‚
-â”œâ”€â”€ data/
-â”‚   â””â”€â”€ text_dataset.csv
-â”‚
-â”œâ”€â”€ models/
-â”‚   â””â”€â”€ distilbert_finetuned/
-â”‚       â”œâ”€â”€ config.json
-â”‚       â”œâ”€â”€ label_mapping.json
-â”‚       â”œâ”€â”€ tokenizer.json
-â”‚       â”œâ”€â”€ tokenizer_config.json
-â”‚       â””â”€â”€ training_args.bin
-â”‚
 |
-â”œâ”€â”€ notebooks/
-â”‚   â””â”€â”€ Task4_DistilBERT_Fine_Tuning.ipynb
-â”‚
-├── results/
-│   ├── comparison_metrics.json
-│   ├── comparison_table.csv
-│   ├── comparison_table.png
-│   ├── comparison_chart.png
-│   ├── distilbert_metrics.json
-│   ├── tfidf_metrics.json
-│   ├── tokenizer_output.txt
-│   └── pipeline_output.txt
-â”œâ”€â”€ screenshots/
-â”‚   â”œâ”€â”€ 01_api_home.png
-â”‚   â”œâ”€â”€ 02_api_endpoints.png
-â”‚   â”œâ”€â”€ 03_api_prediction.png
-â”‚   â”œâ”€â”€ 04_empty_text_validation.png
-â”‚   â”œâ”€â”€ 05_test_sports.png
-â”‚   â”œâ”€â”€ 06_test_medical.png
-â”‚   â”œâ”€â”€ 07_test_politics.png
-â”‚   â””â”€â”€ 08_comparison_table.png
-â”‚
-├── src/
-│   ├── baseline_and_timing.py
-│   ├── compare_models.py
-│   ├── pipeline_demo.py
-│   ├── test_finetuned_model.py
-│   └── tokenizer_demo.py
-â”œâ”€â”€ .gitignore
-â”œâ”€â”€ requirements.txt
-â””â”€â”€ README.md
++-- app/
+|   +-- api.py
+|
++-- data/
+|   +-- text_dataset.csv
+|
++-- models/
+|   +-- distilbert_finetuned/
+|       +-- config.json
+|       +-- label_mapping.json
+|       +-- tokenizer.json
+|       +-- tokenizer_config.json
+|       +-- training_args.bin
+|       +-- model.safetensors  (download separately from Hugging Face)
+|
++-- notebooks/
+|   +-- Task4_DistilBERT_Fine_Tuning.ipynb
+|
++-- results/
+|   +-- comparison_metrics.json
+|   +-- comparison_table.csv
+|   +-- comparison_table.png
+|   +-- comparison_chart.png
+|   +-- distilbert_metrics.json
+|   +-- tfidf_metrics.json
+|   +-- tokenizer_output.txt
+|   +-- pipeline_output.txt
+|
++-- screenshots/
+|   +-- 01_api_home.png
+|   +-- 02_api_endpoints.png
+|   +-- 03_api_prediction.png
+|   +-- 04_empty_text_validation.png
+|   +-- 05_test_sports.png
+|   +-- 06_test_medical.png
+|   +-- 07_test_politics.png
+|   +-- 08_comparison_table.png
+|   +-- api_prediction_computer_graphics.png
+|   +-- api_prediction_medical.png
+|   +-- api_prediction_politics.png
+|   +-- api_prediction_sports.png
+|
++-- src/
+|   +-- baseline_and_timing.py
+|   +-- compare_models.py
+|   +-- pipeline_demo.py
+|   +-- test_finetuned_model.py
+|   +-- tokenizer_demo.py
+|
++-- .gitignore
++-- requirements.txt
++-- README.md
 ```
 Note: model.safetensors is downloaded separately
 from Hugging Face Hub before running the API.

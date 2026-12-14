@@ -65,6 +65,7 @@ Transformers_Fine_Tuning_and_Serving/
 |   +-- Task4_DistilBERT_Fine_Tuning.ipynb
 |
 +-- results/
+|   +-- cpu_benchmark_metrics.json
 |   +-- comparison_metrics.json
 |   +-- comparison_table.csv
 |   +-- comparison_table.png
@@ -90,6 +91,7 @@ Transformers_Fine_Tuning_and_Serving/
 |
 +-- src/
 |   +-- baseline_and_timing.py
+|   +-- benchmark_cpu.py
 |   +-- compare_models.py
 |   +-- pipeline_demo.py
 |   +-- test_finetuned_model.py
@@ -317,52 +319,59 @@ A traditional machine learning baseline was implemented using:
 - Maximum iterations: 1,000
 - Balanced class weights
 
-### TF-IDF Evaluation Results
-
-| Metric | Result |
-|---|---:|
-| Accuracy | 84.40% |
-| Macro F1-score | 84.20% |
-| Training time | 0.836352 seconds |
-| Inference time | 0.048877 seconds |
-
-The baseline results shown here were produced using a stratified train-test split with random seed 42. The DistilBERT notebook now uses a stratified 70/10/20 train-validation-test split.
+For the controlled comparison, TF-IDF was trained on the same 2,465 training samples used by the DistilBERT training split and evaluated on the same held-out test set of 705 samples.
 
 ## 6. TF-IDF vs Fine-Tuned DistilBERT Comparison
 
-Both models were evaluated using the same stratified test dataset containing 705 samples.
+Both models were evaluated on the same 705 held-out test samples. The CPU inference benchmark was run on the same local Intel CPU for both models.
 
 ### Final Comparison Table
 
 | Evaluation Metric | TF-IDF + Logistic Regression | Fine-tuned DistilBERT |
 |---|---:|---:|
-| Accuracy | 84.40% | **91.63%** |
-| Macro F1-score | 84.20% | **91.37%** |
-| Training time | 0.836352 sec | 53.63 sec* |
-| Inference time | 0.048877 sec | Not reported in this comparison* |
+| Accuracy | 83.97% | **91.63%** |
+| Macro F1-score | 83.72% | **91.37%** |
+| Inference time for 705 samples | 1.0128 sec | 40.7413 sec |
+| Inference time per sample | 1.4366 ms | 57.7890 ms |
+| Training time | 1.1272 sec (CPU) | 53.63 sec (Tesla T4 GPU; not directly comparable) |
+
+### CPU Benchmark Methodology
+
+- Hardware: Intel CPU (Intel64 Family 6 Model 142 Stepping 12).
+- Device used for both inference benchmarks: CPU.
+- Evaluation set: the same 705 held-out test samples.
+- Both models were evaluated using the same dataset split and label targets.
+- Inference timing excludes five warm-up runs and measures per-sample prediction.
+- DistilBERT training was performed separately on an NVIDIA Tesla T4 GPU. Its GPU training time is shown for reference only and is not a controlled comparison with TF-IDF CPU training time.
 
 ### Performance Analysis
 
-- DistilBERT achieved 91.63% test accuracy, compared with 84.40% for the TF-IDF baseline.
-- DistilBERT achieved a test macro F1-score of 91.37%, compared with 84.20% for TF-IDF.
-- DistilBERT improved accuracy by 7.23 percentage points on the reported results.
-- TF-IDF is a lightweight traditional baseline; DistilBERT uses a pretrained Transformer and requires greater computational resources.
-
-*Timing note: DistilBERT training time (53.63 seconds) was measured on an NVIDIA Tesla T4 GPU. TF-IDF timing was measured separately on the local machine. The hardware and training conditions differ, so the training times are provided as recorded measurements, not as a controlled speed comparison. The earlier CPU inference timing for DistilBERT is omitted because it was not benchmarked under the same controlled conditions as TF-IDF.
-
-**Evaluation protocol:** The updated fine-tuning notebook uses separate training, validation and test sets. The validation set is used for checkpoint selection, and the held-out test set is used for final evaluation.
+- DistilBERT achieved 91.63% test accuracy, compared with 83.97% for TF-IDF.
+- DistilBERT achieved a test macro F1-score of 91.37%, compared with 83.72% for TF-IDF.
+- DistilBERT improved accuracy by 7.66 percentage points and macro F1-score by 7.65 percentage points.
+- TF-IDF inference was faster on the tested CPU: 1.4366 ms per sample, compared with 57.7890 ms per sample for DistilBERT.
+- These results illustrate the trade-off: DistilBERT achieved stronger classification performance, while TF-IDF required less CPU inference time.
 
 ### Generated Comparison Files
 
-The following files are generated automatically by the comparison script:
+The benchmark and comparison scripts generate the following files:
 
 | File | Description |
 |---|---|
-| `tfidf_metrics.json` | TF-IDF baseline evaluation and timing metrics |
-| `comparison_metrics.json` | Structured evaluation metrics |
+| `cpu_benchmark_metrics.json` | Metrics from the same-CPU benchmark |
+| `comparison_metrics.json` | Structured model comparison metrics |
 | `comparison_table.csv` | Model comparison data |
 | `comparison_table.png` | Comparison table image |
 | `comparison_chart.png` | Accuracy and macro F1 bar chart |
+
+Run the CPU benchmark and generate the comparison outputs:
+
+```powershell
+python -m src.benchmark_cpu
+python -m src.compare_models
+```
+
+**Evaluation protocol:** The fine-tuning notebook uses separate training, validation and test sets. The validation set is used for checkpoint selection, and the held-out test set is reserved for final evaluation. The controlled baseline comparison uses the same training and test partitions.
 
 ## 7. FastAPI Model Serving
 
@@ -502,9 +511,9 @@ The `screenshots/` directory contains evidence of the completed implementation.
 
 This project demonstrates a complete NLP workflow using Hugging Face Transformers, from text preprocessing and tokenization to model fine-tuning, evaluation and API deployment.
 
-The fine-tuned DistilBERT model achieved **91.63% test accuracy and a 91.37% test macro F1-score**, outperforming the reported TF-IDF + Logistic Regression baseline results of 84.40% accuracy and 84.20% macro F1-score.
+The fine-tuned DistilBERT model achieved **91.63% test accuracy and a 91.37% test macro F1-score**, outperforming the controlled TF-IDF + Logistic Regression baseline, which achieved 83.97% accuracy and 83.72% macro F1-score on the same 705 test samples.
 
-The results show that DistilBERT provides stronger classification performance on this dataset, while TF-IDF offers faster training and inference.
+The same-CPU benchmark also showed that TF-IDF had lower inference latency on the tested machine, while DistilBERT provided stronger classification performance. DistilBERT training was performed on an NVIDIA Tesla T4 GPU, so its training time is not directly compared with the TF-IDF CPU training time.
 
 Finally, the fine-tuned model was integrated with FastAPI to provide text classification predictions through a REST API, including confidence scores and input validation.
 

@@ -1,0 +1,23 @@
+{
+    "benchmark": "Same CPU, same test samples, single-sample inference",
+    "device": "CPU",
+    "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "test_samples": 705,
+    "training_samples": 2465,
+    "validation_samples": 353,
+    "warmup_samples": 5,
+    "max_length": 256,
+    "tfidf": {
+        "accuracy": 0.839716,
+        "macro_f1": 0.837186,
+        "training_time_seconds": 1.127166,
+        "inference_time_seconds": 1.012835,
+        "inference_ms_per_sample": 1.436645
+    },
+    "distilbert": {
+        "accuracy": 0.916312,
+        "macro_f1": 0.913747,
+        "inference_time_seconds": 40.741276,
+        "inference_ms_per_sample": 57.789044
+    }
+}

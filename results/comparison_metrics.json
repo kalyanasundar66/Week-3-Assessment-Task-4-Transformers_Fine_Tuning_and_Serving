@@ -3,16 +3,16 @@
         "Model": "TF-IDF + Logistic Regression",
         "Accuracy": 0.839716,
         "Macro F1": 0.837186,
-        "Inference Time (seconds)": 1.012835,
-        "Inference (ms/sample)": 1.436645,
-        "Training Time (seconds)": 1.127166
+        "Inference Time (seconds)": 0.657414,
+        "Inference (ms/sample)": 0.932502,
+        "Training Time (seconds)": 0.648509
     },
     {
         "Model": "Fine-tuned DistilBERT",
         "Accuracy": 0.916312,
         "Macro F1": 0.913747,
-        "Inference Time (seconds)": 40.741276,
-        "Inference (ms/sample)": 57.789044,
+        "Inference Time (seconds)": 33.537328,
+        "Inference (ms/sample)": 47.570678,
         "Training Time (seconds)": null
     }
 ]
